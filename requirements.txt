@@ -1,0 +1,3 @@
+# Install NumPy and OpenCV from JetPack/Ubuntu on Jetson (see README).
+pymavlink
+pyserial

@@ -2,12 +2,45 @@
 
 Supervised prototype for ArduCopter with GPS and a downward-facing camera. Incompatible with PX4. Tested with synthetic images and mock telemetry only. No actual SITL, Jetson or flight test has been performed.
 
-## Setup
+## Mission
+
+After pilot arming, the aircraft climbs to the selected altitude and travels 10 metres along its initial heading. Three consecutive camera frames showing a white H trigger an early LAND request. The aircraft lands at its current location without centering over the marker.
+
+- [Mission and camera detector](mission.py)
+- [Unit tests](test_mission.py)
+
+## Offline animation
+
+![Two simulated flights showing normal and early landing](preview.gif)
+
+The upper flight reaches the 10 m goal within the controller's 15 cm tolerance. The lower flight confirms a marker at 6 m and brakes during descent. The H detector runs on generated downward camera views. The simulation shares the forward controller and detector with mission.py. It models acceleration and braking with simple limits, without wind, attitude dynamics, GPS errors, or autopilot hardware. This demonstration cannot validate flight safety.
+
+To regenerate the MP4, install the development dependencies below and FFmpeg with libx264 on your PATH. Run these commands from the repository folder. The output file is overwritten on each run.
+
+```bash
+python simulate.py
+python simulate.py --pad 8 --output pad8.mp4
+```
+
+Playback runs at twice simulated speed. Choose a marker position from 2 to 9 metres. The simulation opens no hardware connections.
+
+## Run tests on a development computer
+
+Use Python 3.12 in a separate virtual environment. These tests use generated images and mock MAVLink messages. They require no aircraft or camera. GitHub Actions runs the same tests on pushes and pull requests.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-test.txt
+python -m unittest -v
+```
+
+## Jetson Nano setup
 
 Use a JetPack-compatible Python 3 environment with OpenCV, NumPy, pyserial and pymavlink. For example, on Ubuntu with compatible system Python packages run
 
     sudo apt install python3-opencv python3-numpy python3-pip
-    python3 -m pip install --user pymavlink pyserial
+    python3 -m pip install --user -r requirements.txt
     python3 -m unittest -v
 
 Older Nano images may require versions compatible with their Python or a newer compatible environment. Use the Jetson build of OpenCV for CSI cameras. Supply a camera index or a tested GStreamer pipeline ending in appsink with drop=true max-buffers=1 via --camera.

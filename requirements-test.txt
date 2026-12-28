@@ -1,0 +1,4 @@
+-r requirements.txt
+numpy
+opencv-python-headless
+Pillow>=10.1
